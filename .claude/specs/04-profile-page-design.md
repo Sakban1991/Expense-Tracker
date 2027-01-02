@@ -36,6 +36,61 @@ No other new routes. The existing placeholder `GET /profile` in `app.py` is repl
 - `static/css/style.css` — add styles for `.profile-section`, `.stats-grid`, `.stat-card`, `.tx-table`, `.category-badge`, `.dashboard-grid`, `.dashboard-panel`, `.category-bars`, `.category-bar-row`, `.category-bar-track`, `.category-bar-fill`, category-specific colors, hover states
 - `templates/base.html` — add Lucide CDN script
 
+## Backend / Database Integration
+
+The profile page uses **server-side rendering** — no separate API layer. The route handler in `app.py` directly queries SQLite via `database.db.get_db()`:
+
+```python
+# 1. Auth guard
+if "user_id" not in session:
+    return redirect(url_for("login"))
+
+# 2. Single DB connection (try/finally)
+conn = get_db()
+try:
+    # 3. User lookup by session ID
+    user = conn.execute(
+        "SELECT id, name, email, created_at FROM users WHERE id = ?",
+        (session["user_id"],)
+    ).fetchone()
+
+    # 4. Summary stats (aggregation)
+    stats = conn.execute(
+        "SELECT COALESCE(SUM(amount),0) as total_spent, COUNT(*) as transaction_count, MAX(amount) as largest_expense FROM expenses WHERE user_id = ?",
+        (session["user_id"],)
+    ).fetchone()
+
+    # 5. Top category
+    top_category = conn.execute(
+        "SELECT category, SUM(amount) as total FROM expenses WHERE user_id = ? GROUP BY category ORDER BY total DESC LIMIT 1",
+        (session["user_id"],)
+    ).fetchone()
+
+    # 6. Recent transactions (5)
+    transactions = conn.execute(
+        "SELECT amount, category, date, description FROM expenses WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT 5",
+        (session["user_id"],)
+    ).fetchall()
+
+    # 7. Category breakdown
+    categories = conn.execute(
+        "SELECT category, SUM(amount) as total, COUNT(*) as count FROM expenses WHERE user_id = ? GROUP BY category ORDER BY total DESC",
+        (session["user_id"],)
+    ).fetchall()
+finally:
+    conn.close()
+
+# 8. Format date, define currency helper, render template
+return render_template("profile.html", user=user, stats=stats, transactions=transactions, categories=categories, fmt=fmt)
+```
+
+**Key points:**
+- No REST API — template receives data directly from route handler
+- All queries use parameterized SQL (`?` placeholders)
+- Single connection per request (try/finally)
+- Session provides `user_id` — no re-query by email
+- Currency formatting helper (`fmt`) passed to template for reuse
+
 ## Files to create
 
 - `templates/profile.html` — new template for the profile page
