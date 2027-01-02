@@ -1,5 +1,8 @@
-from flask import Flask, render_template
+import sqlite3
+
+from flask import Flask, render_template, request, redirect, url_for
 from database.db import get_db, init_db, seed_db
+from werkzeug.security import generate_password_hash
 
 app = Flask(__name__)
 
@@ -13,8 +16,50 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        # Server-side validation (form also has HTML5 required attributes)
+        if not name:
+            return render_template("register.html", error="Please enter your full name.", email=email)
+        if not email or "@" not in email or "." not in email.split("@")[-1]:
+            return render_template("register.html", error="Please enter a valid email address.", email=email)
+        if len(password) < 8:
+            return render_template("register.html", error="Password must be at least 8 characters.", email=email)
+
+        conn = get_db()
+        try:
+            # Duplicate email check
+            cursor = conn.execute("SELECT id FROM users WHERE email = ?", (email,))
+            if cursor.fetchone() is not None:
+                return render_template(
+                    "register.html",
+                    error="An account with this email already exists.",
+                    email=email,
+                )
+
+            # Insert new user (UNIQUE constraint is the backstop for a race here)
+            try:
+                conn.execute(
+                    "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+                    (name, email, generate_password_hash(password)),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError:
+                return render_template(
+                    "register.html",
+                    error="An account with this email already exists.",
+                    email=email,
+                )
+        finally:
+            conn.close()
+
+        return redirect(url_for("login"))
+
     return render_template("register.html")
 
 
