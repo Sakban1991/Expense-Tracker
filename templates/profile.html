@@ -69,73 +69,80 @@
     </div>
 </section>
 
-<!-- Transaction History -->
+<!-- Transaction History & Category Breakdown (side by side) -->
 <section class="profile-section">
     <div class="section-inner">
-        <div class="section-header">
-            <h2 class="section-title">Recent Transactions</h2>
-        </div>
-        <div class="table-wrapper">
-            <table class="tx-table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Category</th>
-                        <th>Description</th>
-                        <th class="text-right">Amount</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if transactions %}
-                        {% for tx in transactions %}
-                        <tr>
-                            <td>{{ tx["date"] }}</td>
-                            <td><span class="category-badge">{{ tx["category"] }}</span></td>
-                            <td>{{ tx["description"] or "—" }}</td>
-                            <td class="text-right">{{ fmt(tx["amount"]) }}</td>
-                        </tr>
-                        {% endfor %}
-                    {% else %}
-                        <tr>
-                            <td colspan="4" class="text-center">No transactions yet</td>
-                        </tr>
-                    {% endif %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
-
-<!-- Category Breakdown -->
-<section class="profile-section">
-    <div class="section-inner">
-        <h2 class="section-title">Category Breakdown</h2>
-        <div class="category-breakdown">
-            {% if categories %}
-                {% for cat in categories %}
-                <div class="category-row">
-                    <div class="category-info">
-                        <div class="category-icon">
-                            {% if cat["category"] == "Food" %}<i data-lucide="utensils"></i>
-                            {% elif cat["category"] == "Transport" %}<i data-lucide="bus"></i>
-                            {% elif cat["category"] == "Bills" %}<i data-lucide="file-text"></i>
-                            {% elif cat["category"] == "Health" %}<i data-lucide="heart-pulse"></i>
-                            {% elif cat["category"] == "Entertainment" %}<i data-lucide="film"></i>
-                            {% elif cat["category"] == "Shopping" %}<i data-lucide="shopping-bag"></i>
-                            {% else %}<i data-lucide="tag"></i>
-                            {% endif %}
-                        </div>
-                        <span class="category-name">{{ cat["category"] }}</span>
-                    </div>
-                    <div class="category-meta">
-                        <span class="category-count">{{ cat["count"] }} tx</span>
-                        <span class="category-total">{{ fmt(cat["total"]) }}</span>
-                    </div>
+        <div class="dashboard-grid">
+            <!-- Recent Transactions -->
+            <div class="dashboard-panel">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Transactions</h2>
                 </div>
-                {% endfor %}
-            {% else %}
-                <p class="text-muted">No category data available</p>
-            {% endif %}
+                <div class="table-wrapper">
+                    <table class="tx-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th class="text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if transactions %}
+                                {% for tx in transactions %}
+                                <tr>
+                                    <td>{{ tx["date"] }}</td>
+                                    <td><span class="category-badge">{{ tx["category"] }}</span></td>
+                                    <td>{{ tx["description"] or "—" }}</td>
+                                    <td class="text-right">{{ fmt(tx["amount"]) }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No transactions yet</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Category Breakdown with Progress Bars -->
+            <div class="dashboard-panel">
+                <h2 class="section-title">Category Breakdown</h2>
+                {% if categories %}
+                    {% set total_spent = stats["total_spent"] if stats else 0 %}
+                    <div class="category-bars">
+                        {% for cat in categories %}
+                        <div class="category-bar-row">
+                            <div class="category-bar-label">
+                                <div class="category-icon">
+                                    {% if cat["category"] == "Food" %}<i data-lucide="utensils"></i>
+                                    {% elif cat["category"] == "Transport" %}<i data-lucide="bus"></i>
+                                    {% elif cat["category"] == "Bills" %}<i data-lucide="file-text"></i>
+                                    {% elif cat["category"] == "Health" %}<i data-lucide="heart-pulse"></i>
+                                    {% elif cat["category"] == "Entertainment" %}<i data-lucide="film"></i>
+                                    {% elif cat["category"] == "Shopping" %}<i data-lucide="shopping-bag"></i>
+                                    {% else %}<i data-lucide="tag"></i>
+                                    {% endif %}
+                                </div>
+                                <span class="category-name">{{ cat["category"] }}</span>
+                            </div>
+                            <div class="category-bar-track">
+                                <div class="category-bar-fill {{ cat['category'] | lower }}" style="width: {% if total_spent > 0 %}{{ (cat["total"] / total_spent * 100) | round(1) }}%{% else %}0%{% endif %};"></div>
+                            </div>
+                            <div class="category-bar-meta">
+                                <span class="category-count">{{ cat["count"] }} tx</span>
+                                <span class="category-total">{{ fmt(cat["total"]) }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No category data available</p>
+                {% endif %}
+            </div>
         </div>
     </div>
 </section>
