@@ -25,13 +25,23 @@ def register():
 
         # Server-side validation (form also has HTML5 required attributes)
         if not name:
-            return render_template("register.html", error="Please enter your full name.", email=email)
+            return render_template("register.html", error="Please enter your full name.", name=name, email=email)
         if not email or "@" not in email or "." not in email.split("@")[-1]:
-            return render_template("register.html", error="Please enter a valid email address.", email=email)
+            return render_template("register.html", error="Please enter a valid email address.", name=name, email=email)
         if len(password) < 8:
-            return render_template("register.html", error="Password must be at least 8 characters.", email=email)
+            return render_template(
+                "register.html",
+                error="Password must be at least 8 characters.",
+                name=name,
+                email=email,
+            )
         if password != request.form.get("confirm_password", ""):
-            return render_template("register.html", error="Passwords do not match.", email=email)
+            return render_template(
+                "register.html",
+                error="Passwords do not match.",
+                name=name,
+                email=email,
+            )
 
         conn = get_db()
         try:
@@ -41,6 +51,7 @@ def register():
                 return render_template(
                     "register.html",
                     error="An account with this email already exists.",
+                    name=name,
                     email=email,
                 )
 
@@ -55,6 +66,7 @@ def register():
                 return render_template(
                     "register.html",
                     error="An account with this email already exists.",
+                    name=name,
                     email=email,
                 )
         finally:

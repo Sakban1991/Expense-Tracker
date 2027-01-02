@@ -96,3 +96,12 @@ def test_invalid_email_renders_error(client, db_conn):
 
     count = db_conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     assert count == 0
+
+
+def test_failed_submission_repopulates_name_and_email(client):
+    payload = {**VALID_PAYLOAD, "password": "short", "confirm_password": "short"}
+    response = client.post("/register", data=payload)
+
+    assert response.status_code == 200
+    assert b'value="Test User"' in response.data
+    assert b'value="test.user@example.com"' in response.data
