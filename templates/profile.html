@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="auth-container">
+
+        <div class="auth-header">
+            <h1 class="auth-title">Profile</h1>
+            <p class="auth-subtitle">Your account information</p>
+        </div>
+
+        <div class="auth-card">
+            <dl class="profile-fields">
+                <div class="profile-field">
+                    <dt><i data-lucide="user"></i> Name</dt>
+                    <dd>{{ user["name"] }}</dd>
+                </div>
+                <div class="profile-field">
+                    <dt><i data-lucide="mail"></i> Email</dt>
+                    <dd>{{ user["email"] }}</dd>
+                </div>
+                <div class="profile-field">
+                    <dt><i data-lucide="calendar"></i> Member since</dt>
+                    <dd>{{ created_formatted }}</dd>
+                </div>
+            </dl>
+        </div>
+
+    </div>
+</section>
+
+<!-- Summary Stats -->
+<section class="profile-section">
+    <div class="section-inner">
+        <h2 class="section-title">Summary</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-label">Total Spent</span>
+                    <div class="stat-icon"><i data-lucide="credit-card"></i></div>
+                </div>
+                <span class="stat-value">{{ fmt(stats["total_spent"] if stats else 0) }}</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-label">Transactions</span>
+                    <div class="stat-icon"><i data-lucide="list"></i></div>
+                </div>
+                <span class="stat-value">{{ stats["transaction_count"] if stats else 0 }}</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-label">Largest Expense</span>
+                    <div class="stat-icon"><i data-lucide="arrow-up-right"></i></div>
+                </div>
+                <span class="stat-value">{{ fmt(stats["largest_expense"] if stats else 0) }}</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-label">Top Category</span>
+                    <div class="stat-icon"><i data-lucide="award"></i></div>
+                </div>
+                <span class="stat-value">{{ top_category["category"] if top_category else "—" }}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Transaction History -->
+<section class="profile-section">
+    <div class="section-inner">
+        <div class="section-header">
+            <h2 class="section-title">Recent Transactions</h2>
+        </div>
+        <div class="table-wrapper">
+            <table class="tx-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if transactions %}
+                        {% for tx in transactions %}
+                        <tr>
+                            <td>{{ tx["date"] }}</td>
+                            <td><span class="category-badge">{{ tx["category"] }}</span></td>
+                            <td>{{ tx["description"] or "—" }}</td>
+                            <td class="text-right">{{ fmt(tx["amount"]) }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">No transactions yet</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Category Breakdown -->
+<section class="profile-section">
+    <div class="section-inner">
+        <h2 class="section-title">Category Breakdown</h2>
+        <div class="category-breakdown">
+            {% if categories %}
+                {% for cat in categories %}
+                <div class="category-row">
+                    <div class="category-info">
+                        <div class="category-icon">
+                            {% if cat["category"] == "Food" %}<i data-lucide="utensils"></i>
+                            {% elif cat["category"] == "Transport" %}<i data-lucide="bus"></i>
+                            {% elif cat["category"] == "Bills" %}<i data-lucide="file-text"></i>
+                            {% elif cat["category"] == "Health" %}<i data-lucide="heart-pulse"></i>
+                            {% elif cat["category"] == "Entertainment" %}<i data-lucide="film"></i>
+                            {% elif cat["category"] == "Shopping" %}<i data-lucide="shopping-bag"></i>
+                            {% else %}<i data-lucide="tag"></i>
+                            {% endif %}
+                        </div>
+                        <span class="category-name">{{ cat["category"] }}</span>
+                    </div>
+                    <div class="category-meta">
+                        <span class="category-count">{{ cat["count"] }} tx</span>
+                        <span class="category-total">{{ fmt(cat["total"]) }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No category data available</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof lucide !== "undefined") {
+            lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}
