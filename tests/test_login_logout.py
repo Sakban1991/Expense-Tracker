@@ -27,12 +27,12 @@ def test_login_page_renders_form(client):
     assert b'name="password"' in response.data
 
 
-def test_valid_login_sets_session_and_redirects_home(client):
+def test_valid_login_sets_session_and_redirects_to_profile(client):
     register_test_user(client)
     response = login(client)
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].endswith("/profile")
 
     with client.session_transaction() as session:
         assert session["user_id"] is not None
@@ -51,7 +51,7 @@ def test_login_with_demo_credentials(client, db_conn):
 
     response = login(client, email="demo@spendly.com", password="demo123")
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].endswith("/profile")
 
     with client.session_transaction() as session:
         assert session["user_id"] == row["id"]
