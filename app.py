@@ -30,6 +30,8 @@ def register():
             return render_template("register.html", error="Please enter a valid email address.", email=email)
         if len(password) < 8:
             return render_template("register.html", error="Password must be at least 8 characters.", email=email)
+        if password != request.form.get("confirm_password", ""):
+            return render_template("register.html", error="Passwords do not match.", email=email)
 
         conn = get_db()
         try:

@@ -21,7 +21,7 @@ None. The `users` table from Step 1 (`id`, `name`, `email` UNIQUE, `password_has
 
 - **Create:** none
 - **Modify:**
-    - `templates/register.html` — no structural change expected; it already has the `{% if error %}` block and POST form. Only touch it if implementation reveals a missing element (e.g. repopulating the email field on validation failure).
+    - `templates/register.html` — form gains a required "Confirm password" field (`name="confirm_password"`, type password) below the password field; email field repopulates on validation failure via `value="{{ email or '' }}"`.
     - `templates/base.html` — optional: after successful registration the navbar "Sign in / Get started" links may need a logged-in state, but full navbar state belongs to Step 3 (login/logout). Leave navbar unchanged in this step.
 
 ## Files to change
@@ -48,6 +48,7 @@ None. `werkzeug` is already in `requirements.txt`.
     - name: required, non-empty after trimming
     - email: required, basic format check, stored lowercase
     - password: required, minimum 8 characters
+    - confirm_password: required, must match password exactly (error: "Passwords do not match.")
 - On duplicate email: re-render the form with a friendly error ("An account with this email already exists") — do not leak whether an email exists beyond this message
 - On success: redirect to `/login` (login is Step 3; do not auto-login)
 - Always close DB connections (use the try/finally pattern from `db.py`)
@@ -58,7 +59,7 @@ None. `werkzeug` is already in `requirements.txt`.
 - [ ] Submitting the form with valid name, email, and password creates a row in `users` with a hashed password (verify with a DB query — hash must not equal the plaintext)
 - [ ] Email is stored lowercase regardless of input case
 - [ ] Submitting a duplicate email re-renders the form with an error message, and no second row is created
-- [ ] Submitting an empty name, or a password shorter than 8 characters, re-renders the form with an error and inserts nothing
+- [ ] Submitting an empty name, a password shorter than 8 characters, or mismatched password/confirm-password re-renders the form with an error and inserts nothing
 - [ ] Successful registration redirects to `/login`
 - [ ] `GET /register` still renders the blank form
 - [ ] App starts without errors and existing pages (landing, login, terms, privacy) are unaffected

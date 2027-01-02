@@ -5,6 +5,7 @@ VALID_PAYLOAD = {
     "name": "Test User",
     "email": "test.user@example.com",
     "password": "password123",
+    "confirm_password": "password123",
 }
 
 
@@ -54,11 +55,22 @@ def test_duplicate_email_renders_error(client, db_conn):
 
 
 def test_short_password_renders_error(client, db_conn):
-    payload = {**VALID_PAYLOAD, "password": "short"}
+    payload = {**VALID_PAYLOAD, "password": "short", "confirm_password": "short"}
     response = client.post("/register", data=payload)
 
     assert response.status_code == 200
     assert b"at least 8 characters" in response.data
+
+    count = db_conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    assert count == 0
+
+
+def test_password_mismatch_renders_error(client, db_conn):
+    payload = {**VALID_PAYLOAD, "confirm_password": "different123"}
+    response = client.post("/register", data=payload)
+
+    assert response.status_code == 200
+    assert b"Passwords do not match" in response.data
 
     count = db_conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     assert count == 0
